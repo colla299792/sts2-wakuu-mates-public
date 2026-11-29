@@ -1,0 +1,23 @@
+# 本地参考（上游 clone、反编译）——许可证原因绝不提交
+third_party/
+
+# 构建产物
+bin/
+obj/
+.godot/
+*.pck
+*.dll
+*.pdb
+release/
+dist/
+
+# Workshop 上传生成物
+workshop/mod_id.txt
+workshop/*.vdf
+
+# 本地环境
+.env
+*.user
+.vs/
+.vscode/
+.idea/

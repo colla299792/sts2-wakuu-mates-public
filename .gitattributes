@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.pck binary
+
+# The demo directory contains the mod source.
+demo/**/*.cs -linguist-documentation -linguist-vendored linguist-detectable=true
