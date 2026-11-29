@@ -1,10 +1,14 @@
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Platform;
 
 namespace WakuuPilotDemo;
 
 internal static class WakuuMode
 {
-    private static HashSet<ulong> _wakuuPlayers = [];
+    private static readonly string[] TeammateNames = ["蛊障技弃人", "故障机器人", "骨掌击契人"];
+    private static Dictionary<ulong, int> _teammateSlots = [];
+    private static ulong _hostPlayerId;
+    private static string _hostName = "玩家";
 
     public static bool IsActive { get; private set; }
 
@@ -15,7 +19,12 @@ internal static class WakuuMode
         IEnumerable<ulong> playerIds,
         WakuuModePreset preset)
     {
-        _wakuuPlayers = playerIds.Where(playerId => playerId != humanPlayerId).ToHashSet();
+        _hostPlayerId = humanPlayerId;
+        _hostName = GetLocalPlayerName();
+        _teammateSlots = playerIds.Where(playerId => playerId != humanPlayerId)
+            .Distinct()
+            .Select((playerId, slot) => (playerId, slot))
+            .ToDictionary(teammate => teammate.playerId, teammate => teammate.slot);
         Preset = preset;
         WakuuDecisionSeat.Reset(humanPlayerId);
         IsActive = true;
@@ -27,10 +36,36 @@ internal static class WakuuMode
         WakuuRewardQueue.Clear();
         WakuuDecisionSeat.Clear();
         Preset = WakuuModePreset.WakuuMates;
-        _wakuuPlayers.Clear();
+        _teammateSlots.Clear();
+        _hostName = "玩家";
     }
 
-    public static bool IsTeammate(ulong id) => IsActive && _wakuuPlayers.Contains(id);
+    public static bool IsTeammate(ulong id) => IsActive && _teammateSlots.ContainsKey(id);
+
+    internal static string? GetPlayerName(ulong playerId)
+    {
+        if (playerId == _hostPlayerId)
+        {
+            return _hostName;
+        }
+
+        return _teammateSlots.TryGetValue(playerId, out int slot)
+            ? TeammateNames.ElementAtOrDefault(slot)
+            : null;
+    }
+
+    private static string GetLocalPlayerName()
+    {
+        PlatformType platform = PlatformUtil.PrimaryPlatform;
+        if (platform == PlatformType.None)
+        {
+            return "玩家";
+        }
+
+        ulong localPlayerId = PlatformUtil.GetLocalPlayerId(platform);
+        string name = PlatformUtil.GetPlayerNameRaw(platform, localPlayerId);
+        return string.IsNullOrWhiteSpace(name) || name == localPlayerId.ToString() ? "玩家" : name;
+    }
 
     public static bool Controls(Player player)
     {
@@ -40,6 +75,6 @@ internal static class WakuuMode
         }
 
         return Preset == WakuuModePreset.AllWakuu
-            || _wakuuPlayers.Contains(player.NetId);
+            || _teammateSlots.ContainsKey(player.NetId);
     }
 }

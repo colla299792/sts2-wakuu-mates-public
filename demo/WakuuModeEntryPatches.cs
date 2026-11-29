@@ -166,7 +166,7 @@ internal static class WakuuModeEntryPatch
             StartRunLobbyPlayer readyPlayer = lobby.Players[playerIndex];
             readyPlayer.isReady = true;
             lobby.Players[playerIndex] = readyPlayer;
-            lobby.LobbyListener.PlayerConnected(readyPlayer);
+            lobby.LobbyListener.PlayerChanged(readyPlayer);
         }
     }
 }
