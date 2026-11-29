@@ -3,6 +3,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Entities.Multiplayer;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Multiplayer.Game.Lobby;
@@ -79,7 +80,7 @@ internal static class WakuuModeEntryPatch
 
             screen = submenuStack.GetSubmenuType<NCustomRunScreen>();
             screen.InitializeMultiplayerAsHost(netService, playerCount);
-            AddLocalTeammates(screen.Lobby, playerIds.Where(playerId => playerId != primaryPlayerId));
+            AddLocalTeammates(screen.Lobby, playerIds.Skip(1), settings);
             submenuStack.Push(screen);
             MarkLocalTeammatesReady(screen.Lobby, playerIds.Where(playerId => playerId != primaryPlayerId));
 
@@ -110,14 +111,18 @@ internal static class WakuuModeEntryPatch
         }
     }
 
-    private static void AddLocalTeammates(StartRunLobby lobby, IEnumerable<ulong> playerIds)
+    private static void AddLocalTeammates(StartRunLobby lobby, IEnumerable<ulong> playerIds, WakuuSettings settings)
     {
         ulong? previousLocalPlayerId = LocalContext.NetId;
         try
         {
-            SerializableUnlockState unlocks = SaveManager.Instance.GenerateUnlockStateFromProgress().ToSerializable();
+            UnlockState unlockState = SaveManager.Instance.GenerateUnlockStateFromProgress();
+            SerializableUnlockState unlocks = unlockState.ToSerializable();
+            CharacterModel[] unlockedCharacters = unlockState.Characters.ToArray();
+            int teammateNumber = 0;
             foreach (ulong playerId in playerIds)
             {
+                teammateNumber++;
                 if (lobby.Players.Any(player => player.id == playerId))
                 {
                     continue;
@@ -133,6 +138,12 @@ internal static class WakuuModeEntryPatch
                 if (!addedPlayer.HasValue)
                 {
                     throw new InvalidOperationException($"The local run lobby rejected teammate {playerId}.");
+                }
+
+                CharacterModel character = settings.ResolveTeammateCharacter(teammateNumber, unlockedCharacters);
+                if (character != addedPlayer.Value.character)
+                {
+                    lobby.SetLocalCharacter(character);
                 }
             }
         }

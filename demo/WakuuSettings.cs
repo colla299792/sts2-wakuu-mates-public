@@ -2,6 +2,9 @@ using STS2RitsuLib;
 using STS2RitsuLib.Settings;
 using STS2RitsuLib.Utils.Persistence;
 using MegaCrit.Sts2.Core.Logging;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Characters;
+using MegaCrit.Sts2.Core.Saves;
 
 namespace WakuuPilotDemo;
 
@@ -20,6 +23,22 @@ public sealed class WakuuSettings
     public bool EnableWakuuMode { get; set; } = true;
 
     public bool DebugLog { get; set; }
+
+    public Dictionary<int, string>? TeammateCharacterIds { get; set; } = [];
+
+    internal CharacterModel ResolveTeammateCharacter(int teammateNumber, IReadOnlyList<CharacterModel> unlockedCharacters)
+    {
+        if (TeammateCharacterIds?.TryGetValue(teammateNumber, out string? characterId) == true)
+        {
+            CharacterModel? character = unlockedCharacters.FirstOrDefault(candidate => candidate.Id.Entry == characterId);
+            if (character != null)
+            {
+                return character;
+            }
+        }
+
+        return ModelDb.Character<Ironclad>();
+    }
 }
 
 internal static class WakuuSettingsRegistration
@@ -98,6 +117,43 @@ internal static class WakuuSettingsRegistration
                 .AddToggle(
                     "debug_log",
                     ModSettingsText.Literal("调试日志"),
-                    debugBinding)));
+                    debugBinding))
+            .AddSection("teammates", section =>
+            {
+                section.WithTitle(ModSettingsText.Literal("队友角色"));
+                for (int teammateNumber = 1; teammateNumber <= 3; teammateNumber++)
+                {
+                    AddTeammateCharacterSetting(section, teammateNumber);
+                }
+            }));
+    }
+
+    private static void AddTeammateCharacterSetting(ModSettingsSectionBuilder section, int teammateNumber)
+    {
+        var binding = new ModSettingsValueBinding<WakuuSettings, string>(
+            ModId,
+            SettingsKey,
+            SaveScope.Global,
+            settings => ModelDb.Contains(typeof(Ironclad))
+                ? settings.ResolveTeammateCharacter(teammateNumber, GetUnlockedCharacters()).Id.Entry
+                : ModelDb.GetId<Ironclad>().Entry,
+            (settings, value) => (settings.TeammateCharacterIds ??= [])[teammateNumber] = value);
+
+        section.AddDynamicChoice(
+            $"teammate_{teammateNumber}_character",
+            ModSettingsText.Literal($"队友 {teammateNumber}"),
+            binding,
+            () => GetUnlockedCharacters()
+                .Select(character => new ModSettingsChoiceOption<string>(
+                    character.Id.Entry, ModSettingsText.LocString(character.Title, character.Id.Entry)))
+                .ToArray());
+    }
+
+    private static CharacterModel[] GetUnlockedCharacters()
+    {
+        // RitsuLib also evaluates dynamic choices during registration, before the game models are loaded.
+        return ModelDb.Contains(typeof(Ironclad))
+            ? SaveManager.Instance.GenerateUnlockStateFromProgress().Characters.ToArray()
+            : [];
     }
 }
