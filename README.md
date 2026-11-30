@@ -4,10 +4,10 @@
 
 ## 安装
 
-当前预览版为 **0.2.0**，已验证 **Windows Steam 版 STS2 v0.114.0** 搭配 [RitsuLib 0.6.16](https://github.com/BAKAOLC/STS2-RitsuLib/releases)。
+当前预览版为 **0.2.1**，已验证 **Windows Steam 版 STS2 v0.114.0** 搭配 [RitsuLib 0.6.16](https://github.com/BAKAOLC/STS2-RitsuLib/releases)。
 
 1. 安装并启用 RitsuLib 0.6.16。
-2. 在 Steam 库中右键《杀戮尖塔 2》，选择「管理」→「浏览本地文件」。退出游戏后，从 [GitHub Releases](https://github.com/colla299792/sts2-wakuu-mates-public/releases/tag/v0.2.0) 下载 WakuuMates-0.2.0.zip，并解压到游戏目录的 `mods` 文件夹。确认存在 `mods/WakuuMates/WakuuMates.json` 和同目录的 `WakuuMates.dll`。
+2. 在 Steam 库中右键《杀戮尖塔 2》，选择「管理」→「浏览本地文件」。退出游戏后，从 [GitHub Releases](https://github.com/colla299792/sts2-wakuu-mates-public/releases/tag/v0.2.1) 下载 WakuuMates-0.2.1.zip，并解压到游戏目录的 `mods` 文件夹。确认存在 `mods/WakuuMates/WakuuMates.json` 和同目录的 `WakuuMates.dll`。
 3. 如果之前用构建脚本部署过，移出 `mods/net9.0` 下旧版的 `WakuuMates.dll`、`WakuuMates.deps.json`、`WakuuMates.json`，避免加载两份。启动游戏后，在 Mod 管理器里确认「假如我的队友都是瓦库」已加载。
 
 当前为试玩版。`WakuuMates` 由 DLL 加载，安装包包含 DLL、依赖清单和 Mod 清单。
