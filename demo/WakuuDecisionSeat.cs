@@ -2,7 +2,6 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Multiplayer;
-using MegaCrit.Sts2.Core.Platform;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.addons.mega_text;
 
@@ -106,12 +105,15 @@ internal static class WakuuDecisionSeat
 
         foreach (NMultiplayerPlayerState state in container.GetChildren().OfType<NMultiplayerPlayerState>())
         {
+            ulong playerId = state.Player.NetId;
+            if (WakuuMode.GetPlayerName(playerId) is not { } name)
+            {
+                continue;
+            }
+
             MegaLabel nameplate = state.GetNode<MegaLabel>("%NameplateLabel");
-            string playerName = PlatformUtil.GetPlayerNameRaw(
-                RunManager.Instance.NetService.Platform,
-                state.Player.NetId);
-            string marker = state.Player.NetId == selectedPlayerId ? "▶ " : string.Empty;
-            nameplate.SetTextAutoSize(marker + playerName);
+            string marker = playerId == selectedPlayerId ? "▶ " : string.Empty;
+            nameplate.SetTextAutoSize(marker + name);
         }
     }
 }

@@ -3,7 +3,7 @@ using MegaCrit.Sts2.Core.Platform;
 
 namespace WakuuPilotDemo;
 
-// The native lobby and in-run nameplates both resolve local multiplayer names here.
+// Supplies Wakuu names to other game UI that uses the platform lookup.
 [HarmonyPatch(typeof(PlatformUtil), nameof(PlatformUtil.GetPlayerNameRaw), [typeof(PlatformType), typeof(ulong)])]
 internal static class PlatformUtilWakuuPlayerNamesPatch
 {
@@ -12,7 +12,7 @@ internal static class PlatformUtilWakuuPlayerNamesPatch
 
     private static bool Prefix(PlatformType platformType, ulong playerId, ref string __result)
     {
-        if (!WakuuMode.IsActive || platformType != PlatformType.None
+        if (platformType != PlatformType.None
             || WakuuMode.GetPlayerName(playerId) is not { } name)
         {
             return true;

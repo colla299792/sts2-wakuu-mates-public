@@ -35,11 +35,7 @@ internal static class NPotionHolderTeammateActionsPatch
         if (!WakuuMode.IsActive || ____isUsable
             || Input.IsKeyPressed(Key.Alt)
             || __instance.Potion?.Model is not { } potion
-            || !WakuuMode.IsTeammate(potion.Owner.NetId)
-            || __instance.GetParent()?.GetParent() is not Control display
-            || !IsPotionViewDisplay(display)
-            || display.GetParent() is not NMultiplayerPlayerState playerState
-            || !ReferenceEquals(playerState.Player, potion.Owner)
+            || !IsTeammateDisplayHolder(__instance)
             || potion.Owner.GetPotionSlotIndex(potion) < 0
             || potion.IsQueued
             || NTargetManager.Instance?.IsInSelection == true
@@ -57,6 +53,14 @@ internal static class NPotionHolderTeammateActionsPatch
     }
 
     internal static bool IsPotionViewDisplay(Node node) => node.GetType().FullName == DisplayType;
+
+    internal static bool IsTeammateDisplayHolder(NPotionHolder holder) =>
+        holder.Potion?.Model.Owner is { } player
+        && WakuuMode.IsTeammate(player.NetId)
+        && holder.GetParent()?.GetParent() is { } display
+        && IsPotionViewDisplay(display)
+        && display.GetParent() is NMultiplayerPlayerState frame
+        && ReferenceEquals(frame.Player, player);
 
     internal static Node? FindDisplay(Player player)
     {

@@ -44,6 +44,11 @@ internal static class WakuuMode
 
     internal static string? GetPlayerName(ulong playerId)
     {
+        if (!IsActive)
+        {
+            return null;
+        }
+
         if (playerId == _hostPlayerId)
         {
             return _hostName;
